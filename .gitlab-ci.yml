@@ -1,0 +1,42 @@
+image: cirrusci/flutter:stable
+
+stages:
+  - test
+  - build
+
+cache:
+  key: flutter-pub-cache
+  paths:
+    - .pub-cache/
+
+variables:
+  PUB_CACHE: "$CI_PROJECT_DIR/.pub-cache"
+
+before_script:
+  - if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > android/app/google-services.json; fi
+  - if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/release.keystore; fi
+  - if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then export ANDROID_KEYSTORE_PATH="$CI_PROJECT_DIR/android/app/release.keystore"; fi
+
+test:
+  stage: test
+  script:
+    - flutter pub get
+    - flutter test
+
+build_debug_apk:
+  stage: build
+  script:
+    - flutter pub get
+    - flutter build apk --debug
+  artifacts:
+    paths:
+      - build/app/outputs/flutter-apk/app-debug.apk
+
+build_release_apk:
+  stage: build
+  script:
+    - flutter pub get
+    - flutter build apk --release
+  artifacts:
+    paths:
+      - build/app/outputs/flutter-apk/app-release.apk
